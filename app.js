@@ -1,118 +1,420 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maison — Sahrine</title>
-<meta name="description" content="The house of Sahrine: a room above a courtyard in Cairo, three formulas, and the long night they were made for.">
-<meta name="theme-color" content="#080707">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080707'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23efe8e0' stroke-width='1'/%3E%3Cpath d='M16 6a10 10 0 0 0 0 20 10 10 0 0 1 0-20z' fill='%23efe8e0'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<div class="grain" aria-hidden="true"></div>
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-<nav class="nav is-scrolled" id="nav">
-  <a class="brand" href="index.html" aria-label="Sahrine, home">
-    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.4" fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"/><path d="M16 3.6a12.4 12.4 0 0 0 0 24.8 12.4 12.4 0 0 1 0-24.8z" fill="currentColor" opacity=".92"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/></svg>
-    <span class="brand__word">Sahrine</span>
-  </a>
-  <div class="nav__links">
-    <a href="maison.html">Maison</a>
-    <a href="index.html#extraits">Extraits</a>
-    <a href="index.html#hours">The hours</a>
-    <a href="commande.html">Commander</a>
-  </div>
-  <a class="btn nav__cta" href="commande.html" style="padding:11px 18px">Commander <i></i></a>
-  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
-</nav>
+  /* hero letters + load state */
+  window.addEventListener('load', function () { document.body.classList.add('is-loaded'); });
+  setTimeout(function () { document.body.classList.add('is-loaded'); }, 900);
 
-<div class="menu" id="menu" aria-hidden="true">
-  <a href="maison.html">Maison <span>01</span></a>
-  <a href="index.html#extraits">Extraits <span>02</span></a>
-  <a href="index.html#hours">The hours <span>03</span></a>
-  <a href="commande.html">Commander <span>04</span></a>
-  <div class="menu__foot"><span class="label">Cairo · 01:00 — 05:00</span><span class="label ar">سهرين</span></div>
-</div>
+  /* hero film: pick the framing that fits the viewport */
+  var video = $('#heroVideo');
+  if (video) {
+    var wide = window.matchMedia('(min-width: 820px)');
+    var src = function () {
+      var s = wide.matches ? 'assets/film-wide.mp4' : 'assets/film.mp4';
+      if (video.getAttribute('data-src') === s) return;
+      video.setAttribute('data-src', s);
+      video.src = s;
+      if (!reduce) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    };
+    src();
+    if (wide.addEventListener) wide.addEventListener('change', src);
+    if (reduce) { video.removeAttribute('autoplay'); video.pause(); }
+    document.addEventListener('visibilitychange', function () {
+      if (reduce) return;
+      if (document.hidden) { video.pause(); }
+      else { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+  }
 
-<main>
-  <header class="page-head">
-    <div class="page-head__media"><img src="assets/editorial-smoke.jpg" alt="A figure in silhouette, lit from behind through smoke"></div>
-    <div class="wrap page-head__in">
-      <span class="label">La maison · 02 / 05</span>
-      <h1>Three takes<br>on the night</h1>
-      <p>Sahrine exists for the part of the evening that nobody photographs. One house, one room, three formulas.</p>
-    </div>
-  </header>
+  /* nav */
+  var nav = $('#nav'), lastY = 0;
+  function onNav() {
+    var y = window.scrollY || window.pageYOffset;
+    if (nav) {
+      nav.classList.toggle('is-scrolled', y > 40);
+      nav.classList.toggle('is-hidden', y > 420 && y > lastY && !document.body.classList.contains('menu-open'));
+    }
+    lastY = y;
+  }
+  onNav();
+  window.addEventListener('scroll', onNav, { passive: true });
 
-  <section class="wrap prose">
-    <div data-reveal>
-      <h2>The house</h2>
-      <p>The house was not planned as a house. It began in 2019 as a private experiment: a perfumer in Cairo filling small amber bottles for friends who worked late and did not want to smell like the morning.</p>
-      <p>Word moved slowly, which suited it. There was never a launch, no advertising, no counter in a department store. A bottle was given, worn, and eventually asked about — and the asking was the only distribution.</p>
-      <p>Seven years later the house has three formulas and no plans for a fourth. Each is composed for a specific hour of the night, and each is only changed when the perfumer decides the previous version was wrong.</p>
-    </div>
-    <div data-reveal>
-      <div class="prose__img"><img src="assets/satin.jpg" alt="Dark navy satin, folded and lit from one side" loading="lazy"></div>
-      <p class="figcap">Silk, 03:40 — the material the house uses for its cases</p>
-    </div>
-  </section>
+  var burger = $('#burger');
+  if (burger) {
+    burger.addEventListener('click', function () {
+      var open = document.body.classList.toggle('menu-open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      $('#menu').setAttribute('aria-hidden', open ? 'false' : 'true');
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    });
+    $$('#menu a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        document.body.classList.remove('menu-open');
+        burger.setAttribute('aria-expanded', 'false');
+        document.documentElement.style.overflow = '';
+      });
+    });
+  }
 
-  <div class="wrap"><div class="rule"></div></div>
+  /* reveals */
+  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }) : null;
 
-  <section class="wrap prose" id="atelier">
-    <div data-reveal>
-      <div class="prose__img"><img src="assets/editorial-warm.jpg" alt="A woman lit in deep red, looking away from the camera" loading="lazy"></div>
-      <p class="figcap">Atelier — Zamalek, Cairo</p>
-    </div>
-    <div data-reveal>
-      <h2>The atelier</h2>
-      <p>Two streets from the Nile, above a courtyard with a lemon tree, on the fourth floor with the shutters closed. The room is kept at eighteen degrees because the materials prefer it.</p>
-      <p>Composition happens late, when the street noise drops and the nose is least distracted. What is composed is then left alone: eleven weeks of maceration in dark glass, filtered by hand, poured by hand, sealed with wax, numbered by hand.</p>
-      <p>Nothing is produced in a quantity that requires a machine. This is the reason the house stays small, and the reason it intends to.</p>
-    </div>
-  </section>
+  var items = $$('[data-reveal], [data-lines]');
+  if (!io || reduce) { items.forEach(function (el) { el.classList.add('in'); }); }
+  else { items.forEach(function (el) { io.observe(el); }); }
 
-  <div class="wrap"><div class="rule"></div></div>
+  /* stagger lines */
+  $$('[data-lines]').forEach(function (block) {
+    $$('.ln > span', block).forEach(function (s, i) { s.style.transitionDelay = (i * 0.075) + 's'; });
+  });
 
-  <section class="wrap prose">
-    <div data-reveal>
-      <h2>The hours</h2>
-      <p><strong style="color:var(--bone);font-weight:400">01:00 — Zafir.</strong> The exhale. Cold skin, warm room, the moment you decide the evening is not over.</p>
-      <p><strong style="color:var(--bone);font-weight:400">03:00 — Sakta.</strong> The silence. What is left when the talking stops and the room has thinned out.</p>
-      <p><strong style="color:var(--bone);font-weight:400">05:00 — Shahqa.</strong> The gasp. The first breath of a morning you did not plan to see.</p>
-    </div>
-    <div data-reveal>
-      <h2>Wearing it</h2>
-      <p>An extrait, not an eau. Two touches at the base of the throat, one at the wrist. Do not rub: the warmth of the skin is doing the work.</p>
-      <p>It will hold for fourteen hours and will still be legible on fabric the next day. That is the point — it is not built to be reapplied.</p>
-      <div class="closing__cta" style="margin-top:26px">
-        <a class="btn btn--solid" href="commande.html">Commander <i></i></a>
-        <a class="btn" href="index.html#extraits">Les extraits <i></i></a>
-      </div>
-    </div>
-  </section>
-</main>
+  /* parallax */
+  var px = $$('[data-px]');
+  var heroFilm = $('#heroFilm');
+  var ticking = false;
+  function frame() {
+    var vh = window.innerHeight;
+    px.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      var p = (vh - r.top) / (vh + r.height);
+      var amt = parseFloat(el.getAttribute('data-px')) || 0.1;
+      var y = (p - 0.5) * amt * vh;
+      y = Math.max(-30, Math.min(30, y));
+      el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0) scale(1.16)';
+    });
+    if (heroFilm) {
+      var hy = Math.min(window.scrollY || 0, vh);
+      heroFilm.style.transform = 'translate3d(0,' + (hy * 0.28).toFixed(1) + 'px,0) scale(' + (1 + hy / vh * 0.06).toFixed(3) + ')';
+    }
+    ticking = false;
+  }
+  function req() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  if (!reduce && px.length) {
+    window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', req);
+    frame();
+  }
 
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer__top">
-      <div>
-        <div class="footer__brand">Sahrine</div>
-        <p class="ar" style="margin-top:10px;color:var(--bone-45);font-size:14px">سهرين · القاهرة</p>
-      </div>
-      <div class="footer__cols">
-        <div><h4>Maison</h4><a href="maison.html">The house</a><a href="maison.html#atelier">The atelier</a><a href="index.html#hours">The hours</a></div>
-        <div><h4>Orders</h4><a href="commande.html">Commander</a><a href="commande.html#contact">Correspondence</a></div>
-        <div><h4>Atelier</h4><p>11 Sharia Aziz Abaza<br>Zamalek, Cairo</p></div>
-      </div>
-    </div>
-    <div class="footer__bottom">
-      <p>© 2026 Sahrine. A fictional house — portfolio project, not a shop.</p>
-      <p>Design &amp; build — Fatema Alzhraa Mohammed</p>
-    </div>
-  </div>
-</footer>
-<script src="js/app.js" defer></script>
-</body>
-</html>
+  /* sticky extrait name swap */
+  var swap = $('#swap');
+  var rows = $$('.extrait');
+  if (swap && rows.length && 'IntersectionObserver' in window) {
+    var spans = $$('span', swap);
+    var active = 0;
+    var so = new IntersectionObserver(function () {
+      var mid = window.innerHeight / 2, best = 0, bestD = Infinity;
+      rows.forEach(function (r, i) {
+        var b = r.getBoundingClientRect();
+        if (b.bottom < 0 || b.top > window.innerHeight) return;
+        var d = Math.abs((b.top + b.bottom) / 2 - mid);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      if (best !== active) {
+        active = best;
+        spans.forEach(function (s, k) { s.classList.toggle('on', k === best); });
+      }
+    }, { rootMargin: '-10% 0px -10% 0px', threshold: [0, 0.25, 0.5] });
+    rows.forEach(function (r) { so.observe(r); });
+    window.addEventListener('scroll', function () { so.unobserve(rows[0]); so.observe(rows[0]); }, { passive: true, once: true });
+  }
+
+  /* debug: ?y=N jumps to an offset (used for screenshots) */
+  var qp = new URLSearchParams(location.search);
+  if (qp.get('flat')) {
+    var st = document.createElement('style');
+    st.textContent = '.hero{height:844px!important;min-height:844px!important}' +
+      '.hero__word span{opacity:1!important;transform:none!important;transition:none!important}' +
+      '.marquee__track{animation:none!important}';
+    document.head.appendChild(st);
+    document.body.classList.add('is-loaded');
+    $$('[data-reveal], [data-lines]').forEach(function (el) { el.classList.add('in'); });
+  }
+  if (qp.get('y')) {
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, parseInt(qp.get('y'), 10) || 0);
+  }
+
+  /* order form */
+  var form = $('#orderForm');
+  if (form) {
+    var extrait = new URLSearchParams(location.search).get('extrait');
+    var sel = $('#f-extrait');
+    if (extrait && sel) { sel.value = extrait; }
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      var sent = $('#sent');
+      var name = ($('#f-name').value || '').trim().split(' ')[0];
+      $('#sent-name').textContent = name ? name + ', your' : 'Your';
+      form.style.display = 'none';
+      sent.classList.add('on');
+      sent.setAttribute('tabindex', '-1');
+      sent.focus();
+      sent.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
+})();
+
+/* ---------- extraits: 3D ring carousel ---------- */
+(function () {
+  var stage = document.getElementById('stage');
+  var ring = document.getElementById('ring');
+  if (!stage || !ring) return;
+
+  var DATA = [
+    { name: 'Zafir', num: 'Extrait no. 01', time: '01:00 \u2014 the exhale', tag: 'Cold skin, warm room.',
+      notes: [['Top', 'Black fig, bergamot rind'], ['Heart', 'Iris root, orris butter'], ['Base', 'Smoked cedar, ambrette seed']],
+      price: '5,400 EGP', slug: 'zafir' },
+    { name: 'Sakta', num: 'Extrait no. 03', time: '03:00 \u2014 the silence', tag: 'What is left when the talking stops.',
+      notes: [['Top', 'Saffron, bitter almond'], ['Heart', 'Taif rose, leather'], ['Base', 'Oud, vetiver, labdanum']],
+      price: '6,800 EGP', slug: 'sakta' },
+    { name: 'Shahqa', num: 'Extrait no. 05', time: '05:00 \u2014 the gasp', tag: 'The first breath of a morning you did not plan to see.',
+      notes: [['Top', 'Pink pepper, bergamot'], ['Heart', 'Tuberose, orange blossom'], ['Base', 'Ambergris, salt, white musk']],
+      price: '4,900 EGP', slug: 'shahqa' }
+  ];
+
+  var items = Array.prototype.slice.call(ring.querySelectorAll('.bottle'));
+  var dots = Array.prototype.slice.call(document.querySelectorAll('#dots button'));
+  var info = document.getElementById('info');
+  var swapSpans = Array.prototype.slice.call(document.querySelectorAll('#swap span'));
+  var n = items.length, step = 360 / n;
+  var active = 0, angle = 0, radius = 300, dragging = false, startX = 0, startAngle = 0, moved = 0, pid = null;
+
+  function measure() { radius = window.innerWidth < 820 ? 190 : 300; }
+
+  function place() {
+    measure();
+    items.forEach(function (el, i) {
+      el.style.transform = 'rotateY(' + (i * step) + 'deg) translateZ(' + radius + 'px)';
+    });
+    apply(false);
+  }
+
+  function apply(animate) {
+    ring.classList.toggle('is-drag', !animate);
+    ring.style.transform = 'translateZ(' + (-radius) + 'px) rotateY(' + angle + 'deg)';
+  }
+
+  function shortest(target) {
+    while (target - angle > 180) target -= 360;
+    while (target - angle < -180) target += 360;
+    return target;
+  }
+
+  function paint(changed) {
+    items.forEach(function (el, i) {
+      var d = Math.min(Math.abs(i - active), n - Math.abs(i - active));
+      el.classList.toggle('is-active', i === active);
+      el.classList.toggle('is-far', d > 0 && d >= Math.ceil(n / 2));
+      el.setAttribute('aria-current', i === active ? 'true' : 'false');
+    });
+    dots.forEach(function (b, i) { b.classList.toggle('on', i === active); });
+    swapSpans.forEach(function (s, i) { s.classList.toggle('on', i === active); });
+    var d = DATA[active];
+    document.getElementById('cNum').textContent = d.num;
+    document.getElementById('cTime').textContent = d.time;
+    document.getElementById('cName').textContent = d.name;
+    document.getElementById('cTag').textContent = d.tag;
+    document.getElementById('cPrice').textContent = d.price;
+    document.getElementById('cBuy').setAttribute('href', 'commande.html?extrait=' + d.slug);
+    var notes = document.getElementById('cNotes');
+    notes.innerHTML = d.notes.map(function (r) {
+      return '<div><span>' + r[0] + '</span><span>' + r[1] + '</span></div>';
+    }).join('');
+    if (changed) {
+      info.classList.remove('swap');
+      void info.offsetWidth;
+      info.classList.add('swap');
+    }
+  }
+
+  function goTo(i, animate) {
+    active = ((i % n) + n) % n;
+    angle = shortest(-active * step);
+    apply(animate !== false);
+    paint(true);
+  }
+
+  /* click a bottle */
+  items.forEach(function (el, i) {
+    el.addEventListener('click', function () {
+      if (moved > 8) return;
+      if (i === active) return;
+      goTo(i, true);
+    });
+  });
+
+  /* dots + arrows */
+  dots.forEach(function (b, i) { b.addEventListener('click', function () { goTo(i, true); }); });
+  Array.prototype.slice.call(document.querySelectorAll('.carousel__arrow')).forEach(function (b) {
+    b.addEventListener('click', function () { goTo(active + Number(b.getAttribute('data-go')), true); });
+  });
+
+  /* drag to rotate, snap on release */
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    dragging = true; moved = 0; pid = e.pointerId;
+    startX = e.clientX; startAngle = angle;
+    ring.classList.add('is-drag');
+    stage.classList.add('is-drag');
+    try { stage.setPointerCapture(pid); } catch (err) {}
+  });
+
+  stage.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - startX;
+    moved = Math.max(moved, Math.abs(dx));
+    angle = startAngle + dx * 0.32;
+    apply(false);
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    stage.classList.remove('is-drag');
+    var idx = Math.round(-angle / step);
+    active = ((idx % n) + n) % n;
+    angle = shortest(-active * step);
+    apply(true);
+    paint(true);
+    setTimeout(function () { moved = 0; }, 60);
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('pointerleave', function () { if (dragging) endDrag(); });
+
+  /* keyboard */
+  stage.setAttribute('tabindex', '0');
+  stage.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { goTo(active + 1, true); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { goTo(active - 1, true); e.preventDefault(); }
+  });
+
+  window.addEventListener('resize', function () { place(); });
+
+  /* debug hooks for deterministic screenshots: ?active=2  ?angle=55 */
+  var qp = new URLSearchParams(location.search);
+  place();
+  if (qp.has('active')) {
+    active = ((Number(qp.get('active')) % n) + n) % n;
+    angle = -active * step;
+    apply(false);
+    paint(false);
+  }
+  if (qp.has('angle')) {
+    ring.classList.add('is-drag');
+    angle = Number(qp.get('angle'));
+    apply(false);
+  }
+})();
+
+/* ---------- motion layer ---------- */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  /* billboard the carousel bottles toward the camera */
+  var ring = document.getElementById('ring');
+  if (ring) {
+    var items = $$('.bottle', ring);
+    var obs = new MutationObserver(function () {
+      var m = /rotateY\((-?[\d.]+)deg\)/.exec(ring.style.transform || '');
+      if (!m) return;
+      var a = Number(m[1]);
+      items.forEach(function (el, i) {
+        var base = el.dataset.base || (el.dataset.base = el.style.transform);
+        var step = 360 / items.length;
+        el.style.transform = base + ' rotateY(' + (-0.72 * (a + i * step)).toFixed(2) + 'deg)';
+      });
+    });
+    obs.observe(ring, { attributes: true, attributeFilter: ['style'] });
+  }
+
+  /* split headings into words for staggered reveals */
+  $$('.manifesto__body, .closing__line .ln>span').forEach(function (el) {
+    if (el.querySelector('[data-x]')) return;
+    var words = el.textContent.trim().split(/\s+/);
+    if (words.length < 3) return;
+    el.setAttribute('data-split', '');
+    el.innerHTML = words.map(function (w, i) {
+      return '<span class="w"><i style="transition-delay:' + (i * 55) + 'ms">' + w + '</i></span>';
+    }).join(' ');
+    el.classList.add('in');
+  });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    $$('[data-split]').forEach(function (el) { el.classList.remove('in'); io.observe(el); });
+  }
+
+  /* hero holds a beat before the letters rise */
+  var hero = $('.hero');
+  if (hero && !reduce) {
+    document.body.classList.remove('is-loaded');
+    setTimeout(function () { document.body.classList.add('is-loaded'); }, 520);
+  }
+
+  /* scroll: lag on big type + marquee reacts to direction */
+  var lag = $$('.manifesto__body, .closing__line, .carousel__name, .hero__word');
+  var marquee = $('.marquee__track');
+  var last = window.scrollY, vel = 0, raf = null;
+  function tick() {
+    raf = null;
+    var y = window.scrollY;
+    vel += ((y - last) - vel) * 0.18;
+    last = y;
+    if (!reduce) {
+      lag.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
+        var off = Math.max(-26, Math.min(26, vel * 0.55));
+        el.style.transform = 'translate3d(0,' + off.toFixed(2) + 'px,0)';
+      });
+      if (marquee) {
+        marquee.style.animationDirection = vel < -0.6 ? 'reverse' : 'normal';
+        marquee.style.animationDuration = (28 - Math.min(12, Math.abs(vel) * 0.9)).toFixed(1) + 's';
+      }
+    }
+  }
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+
+  /* images scale slightly as they enter */
+  if ('IntersectionObserver' in window && !reduce) {
+    var imgs = $$('.editorial__media img, .prose__img img, .page-head__media img');
+    imgs.forEach(function (img) { img.style.transform = 'scale(1.08)'; img.style.transition = 'transform 1.6s cubic-bezier(.19,1,.22,1)'; });
+    var io2 = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.style.transform = 'scale(1)'; io2.unobserve(e.target); } });
+    }, { threshold: 0.2 });
+    imgs.forEach(function (i) { io2.observe(i); });
+  }
+
+  /* cursor follower, desktop only */
+  if (window.matchMedia('(hover:hover) and (min-width:820px)').matches && !reduce) {
+    var c = document.createElement('div');
+    c.className = 'cursor';
+    document.body.appendChild(c);
+    var cx = window.innerWidth / 2, cy = window.innerHeight / 2, tx = cx, ty = cy;
+    document.addEventListener('mousemove', function (e) {
+      tx = e.clientX; ty = e.clientY; c.classList.add('on');
+    });
+    (function loop() {
+      cx += (tx - cx) * 0.16; cy += (ty - cy) * 0.16;
+      c.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px) translate(-50%,-50%)';
+      requestAnimationFrame(loop);
+    })();
+    $$('a, button, .bottle').forEach(function (el) {
+      el.addEventListener('mouseenter', function () { c.classList.add('grow'); });
+      el.addEventListener('mouseleave', function () { c.classList.remove('grow'); });
+    });
+  }
+})();
